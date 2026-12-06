@@ -2,19 +2,23 @@ import streamlit as st
 import pandas as pd
 
 st.set_page_config(page_title="Customer Data Cleaner", layout="wide")
-st.title("Customer Data Cleaner")
+st.title("✨ Customer Data Cleaner")
 
 page = st.sidebar.radio("Menu", ["Dashboard", "Upload & Clean Data"])
 
 if page == "Dashboard":
     st.header("Dashboard")
-    st.write("Total Bookings - Sample")
     data = pd.DataFrame({
         "City": ["Karachi", "Lahore", "Islamabad", "Karachi", "Lahore"],
         "Bookings": [10, 15, 7, 12, 9]
     })
-    st.bar_chart(data, x="City", y="Bookings")
-    st.line_chart(data["Bookings"])
+    chart_type = st.selectbox("Chart Type Chuno", ["Bar Chart", "Line Chart", "Area Chart"])
+    if chart_type == "Bar Chart":
+        st.bar_chart(data, x="City", y="Bookings")
+    elif chart_type == "Line Chart":
+        st.line_chart(data, x="City", y="Bookings")
+    else:
+        st.area_chart(data, x="City", y="Bookings")
 
 else:
     st.header("Messy Data Daalo, Saaf + Chart Paao")
@@ -22,56 +26,62 @@ else:
 
     if file is not None:
         df = pd.read_csv(file)
-        # Column naam saaf karo
         df.columns = [str(c).lower().strip() for c in df.columns]
-
-        st.subheader("1. Ganda Data")
-        st.dataframe(df, use_container_width=True)
-        st.write("Total Rows:", len(df))
+        original_len = len(df)
 
         # ---- Cleaning ----
-        df = df.drop_duplicates()
-        for col in df.columns:
-            if df[col].dtype == object:
-                df[col] = df[col].astype(str).str.strip()
+        clean_df = df.copy()
+        clean_df = clean_df.drop_duplicates()
+        for col in clean_df.columns:
+            if clean_df[col].dtype == object:
+                clean_df[col] = clean_df[col].astype(str).str.strip()
+        if "name" in clean_df.columns:
+            clean_df["name"] = clean_df["name"].str.title()
+        if "city" in clean_df.columns:
+            clean_df["city"] = clean_df["city"].str.title()
+        if "email" in clean_df.columns:
+            clean_df["email"] = clean_df["email"].str.lower()
+        if "phone" in clean_df.columns:
+            clean_df["phone"] = clean_df["phone"].astype(str).str.replace("-", "", regex=False).str.replace(" ", "", regex=False)
+        if "amount" in clean_df.columns:
+            clean_df["amount"] = pd.to_numeric(clean_df["amount"], errors="coerce").fillna(0)
+        clean_df = clean_df.replace("nan", "Unknown").fillna("Unknown")
 
-        if "name" in df.columns:
-            df["name"] = df["name"].str.title()
-        if "city" in df.columns:
-            df["city"] = df["city"].str.title()
-        if "email" in df.columns:
-            df["email"] = df["email"].str.lower()
-        if "phone" in df.columns:
-            df["phone"] = df["phone"].astype(str).str.replace("-", "", regex=False).str.replace(" ", "", regex=False)
-        if "amount" in df.columns:
-            df["amount"] = pd.to_numeric(df["amount"], errors="coerce").fillna(0)
+        # ---- 3 Boxes Upar ----
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Ganda Data Rows", original_len)
+        c2.metric("Saaf Data Rows", len(clean_df))
+        c3.metric("Delete Hue Rows", original_len - len(clean_df))
 
-        df = df.replace("nan", "Unknown").fillna("Unknown")
+        # ---- Ganda or Saaf Data Alag Alag ----
+        tab1, tab2, tab3 = st.tabs(["😡 Ganda Data", "✨ Saaf Data", "📊 Chart"])
 
-        st.subheader("2. Saaf Data")
-        st.dataframe(df, use_container_width=True)
-        st.success("Ho gaya! Data saaf ho gaya.")
-        st.write("Saaf Rows:", len(df))
+        with tab1:
+            st.subheader("Ganda Data - Pehle Wala")
+            st.dataframe(df, use_container_width=True)
 
-        # ---- Chart - Saaf Data Ke Saath ----
-        st.subheader("3. Chart - Saaf Data Ka")
+        with tab2:
+            st.subheader("Saaf Data - Baad Wala")
+            st.dataframe(clean_df, use_container_width=True)
+            st.success("Ho gaya! Data saaf ho gaya.")
+            st.download_button("Saaf Data Download Karo", data=clean_df.to_csv(index=False), file_name="cleaned_data.csv", mime="text/csv")
 
-        if "city" in df.columns:
-            st.write("City Wise Customers")
-            st.bar_chart(df["city"].value_counts())
-        elif len(df.columns) > 0:
-            st.write("Pehle Column Ka Chart")
-            st.bar_chart(df[df.columns[0]].value_counts())
+        with tab3:
+            st.subheader("Chart - Apni Marzi Se Banao")
+            col_to_chart = st.selectbox("Kis Column Ka Chart Chahiye?", clean_df.columns)
+            chart_type = st.selectbox("Chart Type Chuno", ["Bar Chart", "Line Chart", "Area Chart"])
 
-        if "amount" in df.columns:
-            st.write("Amount Chart")
-            st.bar_chart(df["amount"])
+            chart_data = clean_df[col_to_chart].value_counts()
 
-        st.download_button(
-            "Saaf Data Download Karo",
-            data=df.to_csv(index=False),
-            file_name="cleaned_data.csv",
-            mime="text/csv"
-        )
+            if chart_type == "Bar Chart":
+                st.bar_chart(chart_data)
+            elif chart_type == "Line Chart":
+                st.line_chart(chart_data)
+            else:
+                st.area_chart(chart_data)
+
+            if "amount" in clean_df.columns:
+                st.write("Amount Ka Chart")
+                st.bar_chart(clean_df["amount"])
     else:
-        st.info("Pehle upar se CSV file upload karo, phir yahan Saaf Data + Chart aayega.")
+        st.info("Pehle upar se CSV file upload karo.")
