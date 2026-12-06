@@ -1,36 +1,22 @@
+Replace my full app.py with a Customer Data Cleaning App using Streamlit and pandas.
 
-import streamlit as st
-import pandas as pd
+Make 2 pages in sidebar:
+1. Dashboard
+2. Upload & Clean Data
 
-st.set_page_config(page_title="sahulat  Dashboard", layout="wide")
+In Upload & Clean Data page:
+- Add file uploader for CSV only
+- Show original messy data first
+- Then automatically clean it:
+    * Remove extra spaces
+    * Remove duplicate rows
+    * Name and City to Title Case
+    * Email to lowercase
+    * Phone: remove dashes and spaces
+    * Fill empty values with "Unknown"
+    * Fix date column to YYYY-MM-DD format
+- Show cleaned data after cleaning
+- Show message "Data saaf ho gaya"
+- Add download button to download cleaned_data.csv
 
-st.title("💇‍♀️ - Sahulat Dashboard")
-st.write("Apne  sara data yahan dekhen")
-
-# Files load karo
-try:
-    bookings = pd.read_csv("bookings_clean.csv")
-    customers = pd.read_csv("customers_clean.csv")
-    payments = pd.read_csv("payments_clean.csv")
-
-    # Upar wale 3 boxes
-    col1, col2, col3 = st.columns(3)
-    col1.metric("Total Bookings", len(bookings))
-    col2.metric("Total Customers", len(customers))
-    col3.metric("Total Income", payments['amount_pkr'].sum())
-
-    st.divider()
-
-    # Data dikhao
-    st.subheader("📅 Bookings Data")
-    st.dataframe(bookings)
-
-    st.subheader("👩 Customers Data")
-    st.dataframe(customers)
-
-    st.subheader("💰 Payments Data")
-    st.dataframe(payments)
-
-except Exception as e:
-    st.error("File nahi mili. Pehle clean wali files upload karo.")
-    st.write(e)
+Keep code simple, no error, use pandas and streamlit only.
