@@ -1,22 +1,39 @@
-Replace my full app.py with a Customer Data Cleaning App using Streamlit and pandas.
+import streamlit as st
+import pandas as pd
 
-Make 2 pages in sidebar:
-1. Dashboard
-2. Upload & Clean Data
+st.title("Customer Data Cleaner")
 
-In Upload & Clean Data page:
-- Add file uploader for CSV only
-- Show original messy data first
-- Then automatically clean it:
-    * Remove extra spaces
-    * Remove duplicate rows
-    * Name and City to Title Case
-    * Email to lowercase
-    * Phone: remove dashes and spaces
-    * Fill empty values with "Unknown"
-    * Fix date column to YYYY-MM-DD format
-- Show cleaned data after cleaning
-- Show message "Data saaf ho gaya"
-- Add download button to download cleaned_data.csv
+page = st.sidebar.radio("Menu", ["Dashboard", "Upload & Clean Data"])
 
-Keep code simple, no error, use pandas and streamlit only.
+if page == "Dashboard":
+    st.write("Yahan tumhara Dashboard aayega")
+
+else:
+    st.header("Messy Data Yahan Daalo, Saaf Paao")
+    file = st.file_uploader("CSV file upload karo", type=["csv"])
+    
+    if file:
+        df = pd.read_csv(file)
+        st.subheader("Pehle - Ganda Data")
+        st.dataframe(df)
+        
+        df = df.drop_duplicates()
+        for col in df.columns:
+            if df[col].dtype == object:
+                df[col] = df[col].astype(str).str.strip()
+        
+        if 'name' in df.columns:
+            df['name'] = df['name'].str.title()
+        if 'city' in df.columns:
+            df['city'] = df['city'].str.title()
+        if 'email' in df.columns:
+            df['email'] = df['email'].str.lower()
+        if 'phone' in df.columns:
+            df['phone'] = df['phone'].astype(str).str.replace("-", "").str.replace(" ", "")
+        
+        df = df.fillna("Unknown")
+        
+        st.subheader("Baad me - Saaf Data")
+        st.dataframe(df)
+        st.success("Ho gaya! Data saaf ho gaya.")
+        st.download_button("Saaf Data Download Karo", df.to_csv(index=False), "cleaned_data.csv")
