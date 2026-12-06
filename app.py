@@ -1,5 +1,4 @@
-st.title("Sahulat Dashboard")
-st.write("Apna sara data yahan dekhen")
+
 import streamlit as st
 import pandas as pd
 
