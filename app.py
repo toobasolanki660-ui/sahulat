@@ -17,7 +17,7 @@ try:
     col1, col2, col3 = st.columns(3)
     col1.metric("Total Bookings", len(bookings))
     col2.metric("Total Customers", len(customers))
-    col3.metric("Total Income", payments['amount'].sum())
+    col3.metric("Total Income", payments['amount_pkr'].sum())
 
     st.divider()
 
